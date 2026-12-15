@@ -63,6 +63,7 @@ cat >"$APP/Contents/Info.plist" <<EOT
 </dict></plist>
 EOT
 plutil -lint "$APP/Contents/Info.plist"
+codesign --force --sign - "$APP/Contents/MacOS/latch-relay"
 codesign --force --sign - "$APP"
 
 DISK="$(mktemp -d)"
