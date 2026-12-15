@@ -1,0 +1,6 @@
+/target
+/dist
+/assets/logo-options
+**/*.rs.bk
+*.swp
+.DS_Store

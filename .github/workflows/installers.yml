@@ -1,0 +1,131 @@
+# Builds the Windows, macOS, and Linux installers, and verifies each with --self-check.
+name: Installers
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      only:
+        description: Which system to build
+        type: choice
+        default: all
+        options: [all, windows, macos, linux]
+
+concurrency:
+  group: installers-${{ github.ref }}-${{ inputs.only }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    if: github.event_name == 'push' || inputs.only == 'all' || inputs.only == 'windows'
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test --workspace
+      - run: cargo build --release -p latch -p latch-cli
+      - name: Stage Latch folder
+        shell: pwsh
+        run: |
+          $out = "dist\Latch"
+          New-Item -ItemType Directory -Force "$out\licenses" | Out-Null
+          Copy-Item target\release\latch.exe $out
+          Copy-Item target\release\latch-relay.exe $out
+          Copy-Item LICENSE "$out\licenses\Latch-MIT.txt"
+      - name: Make the installer
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
+          $version = (Select-String -Path Cargo.toml -Pattern '^version = "(.*)"').Matches[0].Groups[1].Value
+          & $iscc "/DVersion=$version" packaging\windows\latch.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Compress-Archive -Path dist\Latch -DestinationPath "dist\Latch-$version-windows-portable.zip"
+      - name: Install and run self-check
+        shell: pwsh
+        run: |
+          $setup = (Get-ChildItem dist\*-windows-setup.exe).FullName
+          $target = "$env:RUNNER_TEMP\installed"
+          $p = Start-Process $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/CURRENTUSER', "/DIR=$target" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "installer failed: $($p.ExitCode)" }
+          $report = "$env:RUNNER_TEMP\check.txt"
+          $p = Start-Process "$target\latch.exe" -ArgumentList '--self-check', $report -Wait -PassThru
+          Get-Content $report
+          if ($p.ExitCode -ne 0) { throw "self-check failed" }
+          & "$target\latch-relay.exe" --version
+          if ($LASTEXITCODE -ne 0) { throw "latch-relay --version failed" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Latch-windows
+          path: |
+            dist/*-windows-setup.exe
+            dist/*-windows-portable.zip
+
+  macos:
+    if: github.event_name == 'push' || inputs.only == 'all' || inputs.only == 'macos'
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+      - run: cargo test --workspace
+      - run: ./packaging/macos/build.sh
+      - name: Verify universal bundle
+        run: |
+          for bin in latch latch-relay; do
+            archs="$(lipo -archs "dist/Latch.app/Contents/MacOS/$bin")"
+            echo "$bin: $archs"
+            echo "$archs" | grep -q arm64
+            echo "$archs" | grep -q x86_64
+          done
+          arch -arm64 dist/Latch.app/Contents/MacOS/latch --self-check
+          dist/Latch.app/Contents/MacOS/latch-relay --version
+          if arch -x86_64 /usr/bin/true 2>/dev/null; then
+            arch -x86_64 dist/Latch.app/Contents/MacOS/latch --self-check
+          fi
+          codesign --verify --deep --strict dist/Latch.app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Latch-macos
+          path: dist/*.dmg
+
+  linux:
+    if: github.event_name == 'push' || inputs.only == 'all' || inputs.only == 'linux'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: sudo apt-get update && sudo apt-get install -y libxkbcommon-dev libwayland-dev
+      - run: cargo test --workspace
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+      - run: ./build-deb.sh
+      - run: sudo apt-get install -y ./dist/*.deb && latch --self-check && latch-relay --version
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Latch-linux
+          path: dist/*.deb
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [windows, macos, linux]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: Latch-{windows,macos,linux}
+          path: files
+          merge-multiple: true
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -l files
+          test "$(ls files/*.deb files/*.dmg files/*-windows-setup.exe files/*-windows-portable.zip | wc -l)" -eq 4
+          gh release create "$GITHUB_REF_NAME" files/* --verify-tag --latest \
+            --title "Latch ${GITHUB_REF_NAME#v}" --notes-file RELEASE-NOTES.md

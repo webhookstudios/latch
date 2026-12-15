@@ -1,0 +1,278 @@
+{
+  "_note": "The Sedge color themes, one list for every app. build_themes.py turns this into python/themes_data.py, gjs/themes-data.js and web/themes-data.js; sync.py copies those into the apps.",
+  "themes": {
+    "sedge": {
+      "label": "Sedge",
+      "dark": null,
+      "light_colors": {
+        "accent_bg": "#247268",
+        "accent": "#1d665d",
+        "window_bg": "#eef2ec",
+        "window_fg": "#1e2b26",
+        "view_bg": "#f8f9f5",
+        "headerbar_bg": "#e5eae2",
+        "sidebar_bg": "#e5eae2",
+        "card_bg": "#f8f9f5",
+        "popover_bg": "#fbfcf9",
+        "dialog_bg": "#f3f5f0",
+        "muted": "#52615a",
+        "line": "#c9d4cc"
+      },
+      "dark_colors": {
+        "accent_bg": "#287f74",
+        "accent": "#74c7ba",
+        "window_bg": "#18201c",
+        "window_fg": "#e4ebe6",
+        "view_bg": "#1d2621",
+        "headerbar_bg": "#212b26",
+        "sidebar_bg": "#1f2924",
+        "card_bg": "rgb(228 235 230 / 6%)",
+        "popover_bg": "#26312b",
+        "dialog_bg": "#212b26",
+        "muted": "#9aaba2",
+        "line": "#33413a"
+      }
+    },
+    "ember": {
+      "label": "Ember",
+      "dark": true,
+      "colors": {
+        "accent_bg": "#c8602a",
+        "accent": "#f0a072",
+        "window_bg": "#1c1714",
+        "window_fg": "#f1e6dc",
+        "view_bg": "#211a16",
+        "headerbar_bg": "#261e19",
+        "sidebar_bg": "#231c17",
+        "card_bg": "rgb(241 230 220 / 6%)",
+        "popover_bg": "#2c231d",
+        "dialog_bg": "#261e19",
+        "muted": "#b3a294",
+        "line": "#3d3129"
+      }
+    },
+    "lantern": {
+      "label": "Lantern",
+      "dark": true,
+      "colors": {
+        "accent_bg": "#d4951c",
+        "accent_fg": "#1a1206",
+        "accent": "#f2c15a",
+        "window_bg": "#000000",
+        "window_fg": "#f7f2e6",
+        "view_bg": "#070605",
+        "headerbar_bg": "#0b0a08",
+        "sidebar_bg": "#0b0a08",
+        "card_bg": "rgb(247 242 230 / 7%)",
+        "popover_bg": "#15130f",
+        "dialog_bg": "#0f0d0b",
+        "muted": "#b9ae96",
+        "line": "#2b2720"
+      }
+    },
+    "midnight": {
+      "label": "Midnight",
+      "dark": true,
+      "colors": {
+        "accent_bg": "#3f6fd1",
+        "accent": "#8fb1f5",
+        "window_bg": "#121725",
+        "window_fg": "#e2e8f5",
+        "view_bg": "#161c2c",
+        "headerbar_bg": "#1a2133",
+        "sidebar_bg": "#182030",
+        "card_bg": "rgb(226 232 245 / 6%)",
+        "popover_bg": "#1f2840",
+        "dialog_bg": "#1a2133",
+        "muted": "#93a0bb",
+        "line": "#2a3550"
+      }
+    },
+    "moss": {
+      "label": "Moss",
+      "dark": true,
+      "colors": {
+        "accent_bg": "#617f28",
+        "accent": "#b5d27a",
+        "window_bg": "#171a12",
+        "window_fg": "#e6eadb",
+        "view_bg": "#1b1f15",
+        "headerbar_bg": "#20251a",
+        "sidebar_bg": "#1e2218",
+        "card_bg": "rgb(230 234 219 / 6%)",
+        "popover_bg": "#262c1f",
+        "dialog_bg": "#20251a",
+        "muted": "#a4ad92",
+        "line": "#343b29"
+      }
+    },
+    "dusk": {
+      "label": "Dusk",
+      "dark": true,
+      "colors": {
+        "accent_bg": "#a8466f",
+        "accent": "#eb9bbd",
+        "window_bg": "#1d1620",
+        "window_fg": "#efe3ee",
+        "view_bg": "#221a26",
+        "headerbar_bg": "#271e2b",
+        "sidebar_bg": "#241c28",
+        "card_bg": "rgb(239 227 238 / 6%)",
+        "popover_bg": "#2d2332",
+        "dialog_bg": "#271e2b",
+        "muted": "#b49fb2",
+        "line": "#3d3042"
+      }
+    },
+    "slate": {
+      "label": "Slate",
+      "dark": true,
+      "colors": {
+        "accent_bg": "#4f6f8f",
+        "accent": "#a7c1db",
+        "window_bg": "#1a1c1f",
+        "window_fg": "#e5e7ea",
+        "view_bg": "#1f2125",
+        "headerbar_bg": "#24272b",
+        "sidebar_bg": "#212428",
+        "card_bg": "rgb(229 231 234 / 6%)",
+        "popover_bg": "#2a2d32",
+        "dialog_bg": "#24272b",
+        "muted": "#9da3ab",
+        "line": "#363a40"
+      }
+    },
+    "meadow": {
+      "label": "Meadow",
+      "dark": false,
+      "colors": {
+        "accent_bg": "#4f7a28",
+        "accent": "#3f6420",
+        "window_bg": "#f1f4e8",
+        "window_fg": "#22281a",
+        "view_bg": "#f9fbf3",
+        "headerbar_bg": "#e6ebd8",
+        "sidebar_bg": "#e6ebd8",
+        "card_bg": "#f9fbf3",
+        "popover_bg": "#fcfdf8",
+        "dialog_bg": "#f4f7ec",
+        "muted": "#5c654c",
+        "line": "#d2dac0"
+      }
+    },
+    "sky": {
+      "label": "Sky",
+      "dark": false,
+      "colors": {
+        "accent_bg": "#2f6db5",
+        "accent": "#245a98",
+        "window_bg": "#eef3f8",
+        "window_fg": "#1b2633",
+        "view_bg": "#f7fafd",
+        "headerbar_bg": "#e2eaf3",
+        "sidebar_bg": "#e2eaf3",
+        "card_bg": "#f7fafd",
+        "popover_bg": "#fbfdff",
+        "dialog_bg": "#f2f6fa",
+        "muted": "#55657a",
+        "line": "#cbd7e4"
+      }
+    },
+    "blossom": {
+      "label": "Blossom",
+      "dark": false,
+      "colors": {
+        "accent_bg": "#b04a75",
+        "accent": "#953b61",
+        "window_bg": "#f8eff2",
+        "window_fg": "#2e1f25",
+        "view_bg": "#fdf7f9",
+        "headerbar_bg": "#f0e2e7",
+        "sidebar_bg": "#f0e2e7",
+        "card_bg": "#fdf7f9",
+        "popover_bg": "#fffafc",
+        "dialog_bg": "#faf2f5",
+        "muted": "#6e5860",
+        "line": "#e3cfd6"
+      }
+    },
+    "driftwood": {
+      "label": "Driftwood",
+      "dark": false,
+      "colors": {
+        "accent_bg": "#a4532c",
+        "accent": "#8e4522",
+        "window_bg": "#f3ede4",
+        "window_fg": "#2f2620",
+        "view_bg": "#faf7f1",
+        "headerbar_bg": "#ebe3d7",
+        "sidebar_bg": "#ebe3d7",
+        "card_bg": "#faf7f1",
+        "popover_bg": "#fdfbf7",
+        "dialog_bg": "#f6f1ea",
+        "muted": "#6f6156",
+        "line": "#d9cdbd"
+      }
+    },
+    "birch": {
+      "label": "Birch",
+      "dark": false,
+      "colors": {
+        "accent_bg": "#3b5a4a",
+        "accent": "#2f4a3c",
+        "window_bg": "#f4f5f3",
+        "window_fg": "#1f2421",
+        "view_bg": "#fbfbfa",
+        "headerbar_bg": "#eaecea",
+        "sidebar_bg": "#eaecea",
+        "card_bg": "#fbfbfa",
+        "popover_bg": "#ffffff",
+        "dialog_bg": "#f7f8f6",
+        "muted": "#5d655f",
+        "line": "#d3d8d4"
+      }
+    }
+  },
+  "accents": [
+    {
+      "color": "",
+      "label": "Theme color"
+    },
+    {
+      "color": "#247268",
+      "label": "Teal"
+    },
+    {
+      "color": "#c8602a",
+      "label": "Ember"
+    },
+    {
+      "color": "#c9a227",
+      "label": "Amber"
+    },
+    {
+      "color": "#617f28",
+      "label": "Moss"
+    },
+    {
+      "color": "#3f6fd1",
+      "label": "Blue"
+    },
+    {
+      "color": "#7a55c4",
+      "label": "Violet"
+    },
+    {
+      "color": "#a8466f",
+      "label": "Rose"
+    },
+    {
+      "color": "#b4412f",
+      "label": "Brick"
+    },
+    {
+      "color": "#5b6770",
+      "label": "Graphite"
+    }
+  ]
+}

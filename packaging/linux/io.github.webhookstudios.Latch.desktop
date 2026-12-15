@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Latch
+GenericName=Webhook Studio
+Comment=Build, test, and run webhooks on your own computer
+Exec=latch %F
+Icon=io.github.webhookstudios.Latch
+Terminal=false
+StartupNotify=true
+StartupWMClass=io.github.webhookstudios.Latch
+Categories=Development;WebDevelopment;Network;
+Keywords=sedge;webhook;http;api;relay;hmac;json;toml;
+MimeType=application/toml;

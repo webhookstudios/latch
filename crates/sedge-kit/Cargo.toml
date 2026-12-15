@@ -1,0 +1,16 @@
+[package]
+name = "sedge-kit"
+description = "Shared Sedge look for webhookstudios egui apps: themes, fonts, icons, small widgets."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+dirs.workspace = true
+egui.workspace = true
+egui-phosphor.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

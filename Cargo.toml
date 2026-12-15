@@ -1,0 +1,68 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/sedge-kit",
+    "crates/latch-core",
+    "crates/latch-cli",
+    "app",
+    "tools/render-icon",
+]
+default-members = [
+    "crates/sedge-kit",
+    "crates/latch-core",
+    "crates/latch-cli",
+    "app",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.dependencies]
+# Shared Sedge UI stack
+egui = "0.38"
+eframe = { version = "0.38", default-features = false, features = ["accesskit", "default_fonts", "glow", "wayland", "x11"] }
+egui-phosphor = "0.15"
+winit = { version = "0.30.13", default-features = false, features = ["rwh_06", "wayland-csd-adwaita"] }
+rfd = { version = "0.18", default-features = false, features = ["xdg-portal", "wayland"] }
+dirs = "7"
+open = "5"
+resvg = "0.45"
+image = { version = "0.25", default-features = false, features = ["png", "ico"] }
+similar = "2"
+
+# Serialization, config, and utilities
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.8"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std", "serde"] }
+uuid = { version = "1", features = ["v4"] }
+
+# Async HTTP server and client
+tokio = { version = "1", features = ["rt-multi-thread", "net", "time", "sync", "signal", "macros"] }
+hyper = { version = "1", features = ["http1", "server"] }
+hyper-util = { version = "0.1", features = ["tokio"] }
+http-body-util = "0.1"
+bytes = "1"
+ureq = { version = "3.5", default-features = false, features = ["rustls-no-provider", "_ring", "gzip", "platform-verifier"] }
+
+# Cryptography
+hmac = "0.12"
+sha2 = "0.10"
+subtle = "2.6"
+hex = "0.4"
+base64 = "0.22"
+
+# CLI
+clap = { version = "4", features = ["derive"] }
+
+[profile.release]
+lto = "thin"
+strip = true
+
+[profile.dev.package."*"]
+opt-level = 2
