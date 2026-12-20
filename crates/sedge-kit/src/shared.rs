@@ -23,8 +23,7 @@
 //!
 //! This file is copied into each app's sedge-kit by sedge-design/sync.py. Change it there.
 
-use crate::{icons, mix, palette, theme_picker, themes, Palette, PickerChange};
-use egui::{Color32, CornerRadius, FontId, RichText, Sense, Stroke, Ui, Vec2};
+use crate::themes;
 use serde_json::{json, Map, Value};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -250,8 +249,8 @@ fn mtime(p: &Option<PathBuf>) -> Option<SystemTime> {
 
 // ---------------------------------------------------------------- the follower
 
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum Modal {
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Modal {
     Welcome,
     Change,
 }
@@ -264,11 +263,14 @@ pub struct Follower {
     pub follow: bool,
     /// The themes area in the menu; starts closed each run.
     pub open: bool,
-    following: usize,
-    grove: bool,
-    greet: bool,
-    greet_until: Option<Instant>,
-    modal: Option<Modal>,
+    /// How many apps follow the shared look, and whether Grove is there to open.
+    pub following: usize,
+    pub grove: bool,
+    /// Show "Using your … theme" once (this app just joined an existing shared look).
+    pub greet: bool,
+    pub greet_until: Option<Instant>,
+    /// The once-ever popup or the theme dialog, when one is showing.
+    pub modal: Option<Modal>,
     dirty: Arc<AtomicBool>,
     watching: bool,
     /// Goes up by one each time any of the shared files changed (Grove uses it to refresh its list).
@@ -396,6 +398,11 @@ fn count_following() -> usize {
 }
 
 // ---------------------------------------------------------------- widgets
+// Everything above this line is also copied, alone, into apps with their own theme crate
+// (Fireside); they draw the switch and the popup themselves.
+
+use crate::{icons, mix, palette, theme_picker, Palette, PickerChange};
+use egui::{Color32, CornerRadius, FontId, RichText, Sense, Stroke, Ui, Vec2};
 
 /// A small on/off switch.
 pub fn toggle(ui: &mut Ui, on: &mut bool) -> egui::Response {
