@@ -1905,7 +1905,7 @@ dependencies = [
 
 [[package]]
 name = "latch"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "chrono",
  "eframe",
@@ -1926,7 +1926,7 @@ dependencies = [
 
 [[package]]
 name = "latch-cli"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "chrono",
  "clap",
@@ -1937,7 +1937,7 @@ dependencies = [
 
 [[package]]
 name = "latch-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "base64 0.22.1",
  "bytes",
@@ -3230,7 +3230,7 @@ dependencies = [
 
 [[package]]
 name = "sedge-kit"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "egui",
  "egui-phosphor",
