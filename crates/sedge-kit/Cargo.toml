@@ -6,7 +6,6 @@ edition.workspace = true
 license.workspace = true
 
 [dependencies]
-dirs.workspace = true
 egui.workspace = true
 egui-phosphor.workspace = true
 serde.workspace = true

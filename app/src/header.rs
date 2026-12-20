@@ -196,38 +196,9 @@ fn show_right_controls(ui: &mut Ui, app: &mut LatchApp, in_ws: bool, p: &kit::Pa
         RichText::new(icons::LIST).size(18.0),
         |ui| {
             ui.set_min_width(220.0);
-            let chev = if app.theme_section_open {
-                icons::CARET_DOWN
-            } else {
-                icons::CARET_RIGHT
-            };
-            let active_theme_label = kit::themes()
-                .into_iter()
-                .find(|(id, _)| *id == app.settings.theme)
-                .map_or("Sedge", |(_, lbl)| lbl);
-
-            if ui
-                .button(format!(
-                    "{chev}  {}  Themes ({active_theme_label})",
-                    icons::PALETTE
-                ))
-                .clicked()
-            {
-                app.theme_section_open = !app.theme_section_open;
-            }
-
-            if app.theme_section_open {
-                ui.add_space(6.0);
-                let change = kit::theme_picker_with_shared(
-                    ui,
-                    &mut app.settings.theme,
-                    &mut app.settings.scheme,
-                    &mut app.settings.accent,
-                    &mut app.settings.apply_to_all,
-                );
-                if change.changed {
-                    app.on_theme_changed(ui.ctx());
-                }
+            let s = &mut app.settings;
+            if kit::shared::theme_section(ui, &mut app.follower, &mut s.theme, &mut s.scheme, &mut s.accent).changed {
+                app.on_theme_changed(ui.ctx());
             }
 
             ui.separator();

@@ -15,7 +15,7 @@ use latch_core::settings::{Paths, Settings};
 use latch_core::store::{EventRecord, EventStore};
 use latch_core::templates::build_template;
 use latch_core::verify::{ContractCheck, run_contract_checks};
-use sedge_kit::{self as kit, SharedTheme, icons};
+use sedge_kit::{self as kit, icons};
 
 use crate::assistant;
 use crate::header;
@@ -172,26 +172,25 @@ pub struct LatchApp {
     pub look: (String, String, String, bool),
     pub icon: Option<egui::TextureHandle>,
     pub dialog: Option<Dialog>,
-    pub theme_section_open: bool,
+    /// Keeps Latch in the shared Sedge look (webhookstudios/theme.json); its `open` is the menu's
+    /// themes fold.
+    pub follower: kit::shared::Follower,
     pub show_assistant: bool,
     pub actions: Vec<Action>,
     toast: Option<(String, Instant)>,
-    last_shared_check: Instant,
 }
 
 impl LatchApp {
     pub fn new(cc: &eframe::CreationContext<'_>, initial_file: Option<PathBuf>) -> Self {
         kit::install_fonts(&cc.egui_ctx);
         let paths = Paths::get();
+        let existed = paths.config.exists();
         let mut settings = Settings::load(&paths.config);
-        if settings.apply_to_all
-            && let Some(shared) = SharedTheme::load()
-        {
-            settings.theme = shared.theme;
-            settings.scheme = shared.scheme;
-            settings.accent = shared.accent;
-            settings.apply_to_all = shared.apply_to_all;
+        const ID: &str = "io.github.webhookstudios.Latch";
+        if !settings.apply_to_all && kit::shared::load_follow(ID).is_none() {
+            kit::shared::save_follow(ID, "Latch", false); // turned off in an older Latch
         }
+        let follower = kit::shared::Follower::new(ID, "Latch", &mut settings.theme, &mut settings.scheme, &mut settings.accent, existed);
 
         let system_dark = cc
             .egui_ctx
@@ -274,11 +273,10 @@ impl LatchApp {
             look,
             icon,
             dialog: None,
-            theme_section_open: false,
+            follower,
             show_assistant: false,
             actions: Vec::new(),
             toast: None,
-            last_shared_check: Instant::now(),
         };
         app.sync_live_project();
         app
@@ -302,15 +300,6 @@ impl LatchApp {
 
     pub fn on_theme_changed(&mut self, ctx: &egui::Context) {
         self.settings.save(&self.paths.config);
-        if self.settings.apply_to_all {
-            SharedTheme {
-                theme: self.settings.theme.clone(),
-                scheme: self.settings.scheme.clone(),
-                accent: self.settings.accent.clone(),
-                apply_to_all: true,
-            }
-            .save();
-        }
         self.apply_theme(ctx);
     }
 
@@ -333,19 +322,9 @@ impl LatchApp {
     }
 
     fn poll_shared_theme(&mut self, ctx: &egui::Context) {
-        if self.last_shared_check.elapsed() < Duration::from_millis(900) {
-            return;
-        }
-        self.last_shared_check = Instant::now();
-        if self.settings.apply_to_all
-            && let Some(shared) = SharedTheme::load()
-            && (shared.theme != self.settings.theme
-                || shared.scheme != self.settings.scheme
-                || shared.accent != self.settings.accent)
-        {
-            self.settings.theme = shared.theme;
-            self.settings.scheme = shared.scheme;
-            self.settings.accent = shared.accent;
+        let s = &mut self.settings;
+        if self.follower.poll(ctx, &mut s.theme, &mut s.scheme, &mut s.accent) {
+            s.save(&self.paths.config);
             self.apply_theme(ctx);
         }
     }
@@ -838,6 +817,10 @@ impl eframe::App for LatchApp {
         self.process_actions(&ctx);
         self.show_dialogs(&ctx);
         self.show_toast(&ctx);
+        let s = &mut self.settings;
+        if kit::shared::overlays(&ctx, &mut self.follower, &mut s.theme, &mut s.scheme, &mut s.accent).changed {
+            self.on_theme_changed(&ctx);
+        }
 
         let size = ctx.content_rect().size();
         if (size.x - self.settings.width).abs() > 8.0

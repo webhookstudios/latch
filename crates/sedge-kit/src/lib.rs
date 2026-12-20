@@ -12,6 +12,9 @@ use serde::Deserialize;
 
 pub use egui_phosphor::regular as icons;
 
+/// The shared theme (copied from sedge-design/rust/shared.rs).
+pub mod shared;
+
 // ---- palettes --------------------------------------------------------------------------------
 
 #[derive(Deserialize)]
@@ -47,6 +50,12 @@ fn themes_file() -> &'static ThemesFile {
 pub fn themes() -> Vec<(&'static str, &'static str)> {
     let f = themes_file();
     ORDER.iter().filter_map(|id| f.themes.get(*id).map(|t| (*id, t.label.as_str()))).collect()
+}
+
+/// `Some(true)` for a theme that is always dark, `Some(false)` for one always light, `None` for one
+/// with both (Sedge), so pickers only offer System/Light/Dark where it does something.
+pub fn fixed_dark(theme: &str) -> Option<bool> {
+    themes_file().themes.get(theme).and_then(|t| t.dark)
 }
 
 /// (color, label) of every accent; the first is "Theme color" with an empty color.
@@ -427,69 +436,10 @@ pub struct PickerChange {
     pub changed: bool,
 }
 
-/// Shared Sedge suite theme settings stored under the user's config folder
-/// (`webhookstudios/theme.json`, e.g. `~/.config/webhookstudios/theme.json` on Linux).
-#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
-#[serde(default)]
-pub struct SharedTheme {
-    pub theme: String,
-    pub scheme: String,
-    pub accent: String,
-    pub apply_to_all: bool,
-}
-
-impl Default for SharedTheme {
-    fn default() -> Self {
-        Self {
-            theme: "sedge".to_string(),
-            scheme: "system".to_string(),
-            accent: String::new(),
-            apply_to_all: true,
-        }
-    }
-}
-
-impl SharedTheme {
-    /// Path to the shared `webhookstudios/theme.json` file.
-    pub fn path() -> Option<std::path::PathBuf> {
-        dirs::config_dir().map(|d| d.join("webhookstudios").join("theme.json"))
-    }
-
-    /// Loads the shared theme file if present.
-    pub fn load() -> Option<Self> {
-        let p = Self::path()?;
-        let data = std::fs::read_to_string(p).ok()?;
-        serde_json::from_str(&data).ok()
-    }
-
-    /// Saves the shared theme file atomically.
-    pub fn save(&self) {
-        if let Some(p) = Self::path() {
-            if let Some(parent) = p.parent() {
-                let _ = std::fs::create_dir_all(parent);
-            }
-            if let Ok(json) = serde_json::to_string_pretty(self) {
-                let _ = std::fs::write(p, json);
-            }
-        }
-    }
-}
-
 /// Light/Dark/System choice, theme swatches and accent colors — the picker every Sedge app puts
 /// in its main menu.
 pub fn theme_picker(ui: &mut Ui, theme: &mut String, scheme: &mut String, accent: &mut String) -> PickerChange {
-    theme_picker_inner(ui, theme, scheme, accent, None)
-}
-
-/// Theme picker with an "Apply to all apps" switch that syncs with `webhookstudios/theme.json`.
-pub fn theme_picker_with_shared(
-    ui: &mut Ui,
-    theme: &mut String,
-    scheme: &mut String,
-    accent: &mut String,
-    apply_to_all: &mut bool,
-) -> PickerChange {
-    theme_picker_inner(ui, theme, scheme, accent, Some(apply_to_all))
+    theme_picker_inner(ui, theme, scheme, accent)
 }
 
 fn theme_picker_inner(
@@ -497,39 +447,34 @@ fn theme_picker_inner(
     theme: &mut String,
     scheme: &mut String,
     accent: &mut String,
-    apply_to_all: Option<&mut bool>,
 ) -> PickerChange {
     let p = palette(ui.ctx());
     let mut out = PickerChange::default();
     ui.set_width(268.0);
-    if let Some(shared) = apply_to_all {
+    if let Some(dark) = fixed_dark(theme) {
+        // Only Sedge has both; the others are always light or always dark.
+        let name = themes().into_iter().find(|(id, _)| *id == theme.as_str()).map_or("This", |(_, l)| l);
         ui.horizontal(|ui| {
-            let mut v = *shared;
-            if ui
-                .checkbox(&mut v, RichText::new("Apply to all apps").size(12.5))
-                .on_hover_text("Keep the same Sedge look across all webhookstudios apps")
-                .changed()
-            {
-                *shared = v;
-                out.changed = true;
+            ui.set_min_height(32.0);
+            ui.label(RichText::new(if dark { icons::MOON } else { icons::SUN }).size(15.0).color(p.muted));
+            ui.label(RichText::new(format!("{name} is a {} theme", if dark { "dark" } else { "light" })).size(12.5).color(p.muted));
+        });
+    } else {
+        ui.horizontal(|ui| {
+            let idle_fill = mix(p.window_bg, p.fg, if p.dark { 0.08 } else { 0.05 });
+            for (id, icon, tip) in [("system", icons::CIRCLE_HALF, "Follow the system"), ("light", icons::SUN, "Light"), ("dark", icons::MOON, "Dark")] {
+                let on = scheme == id;
+                let b = egui::Button::new(RichText::new(icon).size(17.0).color(if on { p.accent_fg } else { p.fg }))
+                    .fill(if on { p.accent_bg } else { idle_fill })
+                    .min_size(Vec2::new(82.0, 32.0))
+                    .corner_radius(CornerRadius::same(10));
+                if ui.add(b).on_hover_text(tip).clicked() && !on {
+                    *scheme = id.to_string();
+                    out.changed = true;
+                }
             }
         });
-        ui.add_space(4.0);
     }
-    ui.horizontal(|ui| {
-        let idle_fill = mix(p.window_bg, p.fg, if p.dark { 0.08 } else { 0.05 });
-        for (id, icon, tip) in [("system", icons::CIRCLE_HALF, "Follow the system"), ("light", icons::SUN, "Light"), ("dark", icons::MOON, "Dark")] {
-            let on = scheme == id;
-            let b = egui::Button::new(RichText::new(icon).size(17.0).color(if on { p.accent_fg } else { p.fg }))
-                .fill(if on { p.accent_bg } else { idle_fill })
-                .min_size(Vec2::new(82.0, 32.0))
-                .corner_radius(CornerRadius::same(10));
-            if ui.add(b).on_hover_text(tip).clicked() && !on {
-                *scheme = id.to_string();
-                out.changed = true;
-            }
-        }
-    });
     ui.add_space(6.0);
     ui.label(RichText::new("Theme").small().color(p.muted));
     egui::Grid::new("sedge-themes").spacing(Vec2::new(8.0, 8.0)).show(ui, |ui| {
