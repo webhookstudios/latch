@@ -1,4 +1,4 @@
-# Latch 0.1.1
+# Latch 0.1.2
 
 Latch now shares one theme with the other webhookstudios apps.
 
@@ -12,8 +12,8 @@ Latch now shares one theme with the other webhookstudios apps.
 
 | System | File |
 | --- | --- |
-| Linux (Ubuntu 22.04 or newer) | `latch_0.1.1_amd64.deb` |
-| Windows 10 and 11 | `Latch-0.1.1-windows-setup.exe`, or the portable `.zip` |
-| Mac | `Latch-0.1.1-macos-universal.dmg` |
+| Linux (Ubuntu 22.04 or newer) | `latch_0.1.2_amd64.deb` |
+| Windows 10 and 11 | `Latch-0.1.2-windows-setup.exe`, or the portable `.zip` |
+| Mac | `Latch-0.1.2-macos-universal.dmg` |
 
 The Windows and Mac files aren't signed with a paid certificate. On Windows choose **More info**, then **Run anyway**. On a Mac, open the app once, then choose **Open Anyway** under System Settings › Privacy & Security.
